@@ -24,6 +24,7 @@ responses better than simpler generative models? If not, what does help?
 - Changing only the training target (v- or eps-prediction) fixes most of the spread problem and brings diffusion level with flow matching.
 - On real data, diffusion has no clear advantage over simpler models.
 - The hybrid helps most when the model must extrapolate to unseen states. It beat the plain model in all 12 comparisons on state ranges not used for earlier choices, and the linear state term is what drives the gain.
+- The gain also holds when a second state axis is held out, but it disappears with only 10% of the training trials.
 
 ### The synthetic task
 ![True and predicted mean and standard deviation for each model](figures/fig_surfaces.png)
@@ -44,6 +45,7 @@ responses better than simpler generative models? If not, what does help?
 ### Limitations
 - The real-data experiments are scaled down: two mice, PCA features instead of the paper's pretrained latents, and CPU-size networks.
 - Our Figure 2 numbers do not match the paper's exactly, and some protocol details had to be guessed.
+- The hybrid needs enough data: at 10% of the training trials it is no better, and sometimes worse, than the plain model.
 - The hybrid was developed on the `high` and `mid` splits. Of the later test ranges, only `low` is fully separate from those; `high40` overlaps `high`.
 
 Detailed results for every experiment follow the setup instructions below.
@@ -74,9 +76,11 @@ cd widefield
 for m in mouse1 mouse2; do
   for k in high mid;   do python confirm_std.py --mouse $m --kind $k; python run_residual.py --mouse $m --kind $k; done
   for k in low high40; do python run_newsplit.py --mouse $m --kind $k; done
+  for k in pc2high pc2low; do python run_extra.py --mouse $m --kind $k; done
+  for f in 0.1 0.25 0.5; do python run_extra.py --mouse $m --kind low --frac $f; done
   for k in high mid low high40; do python run_ablate.py --mouse $m --kind $k; done
 done
-python analyze_confirm.py; python analyze_residual.py; python analyze_newsplit.py; python analyze_ablate.py
+python analyze_confirm.py; python analyze_residual.py; python analyze_newsplit.py; python analyze_ablate.py; python analyze_extra.py
 ```
 The sections below give the command, settings and number of seeds for every other experiment.
 
@@ -737,5 +741,33 @@ State ranges `low` (0-25th percentile) and `high40` (60-100th) had not been used
 
 - The linear mean now improves x0 on all 8 splits (-0.008 to -0.070, CIs exclude 0).
 - x0 is still behind the hybrid GaussMLP on 7 of 8 (+0.015 to +0.060) and tied on m1 `mid`.
+
+### Hybrid on a second state axis and with less data (`run_extra.py`, `analyze_extra.py`, 5 seeds; `widefield/results/extra_tables.md`)
+Settings were fixed before the run. Held-out ES, plain / hybrid.
+
+**A. Hold-outs on state PC2** (all earlier splits used PC1; top or bottom 25% per image):
+
+| model | m1 PC2 high | m2 PC2 high | m1 PC2 low | m2 PC2 low |
+|---|---|---|---|---|
+| LinGauss | 0.823 | 0.772 | 0.774 | 0.812 |
+| GaussMLP | 0.819 / 0.795 | 0.780 / 0.744 | 0.760 / **0.740** | 0.808 / **0.780** |
+| Flow | 0.811 / 0.800 | 0.751 / **0.739** | 0.748 / 0.746 | 0.799 / 0.781 |
+| DiffusionV | 0.816 / 0.804 | 0.750 / 0.742 | 0.753 / 0.745 | 0.800 / 0.788 |
+
+- The hybrid has the lower mean in all 12 comparisons, and the trial-bootstrap CI excludes 0 in 11 (not Flow on m1 PC2 low, -0.002). It beats LinGauss in all 12 (CIs exclude 0).
+- These splits use a new state axis but the same recordings, so held-out trials overlap those of earlier splits.
+
+**B. Fewer training trials, `low` split** (validation set kept whole; 100% = 3744 trials):
+
+| model | m1 10% | m1 25% | m1 50% | m1 100% | m2 10% | m2 25% | m2 50% | m2 100% |
+|---|---|---|---|---|---|---|---|---|
+| LinGauss | 0.880 | 0.821 | 0.800 | 0.786 | 0.900 | 0.845 | 0.826 | 0.814 |
+| GaussMLP | 0.872 / 0.871 | 0.841 / 0.806 | 0.829 / 0.788 | 0.808 / 0.770 | 0.894 / 0.899 | 0.866 / 0.835 | 0.856 / 0.816 | 0.824 / 0.787 |
+| Flow | 0.855 / 0.866 | 0.840 / 0.824 | 0.828 / 0.804 | 0.813 / 0.779 | 0.858 / 0.878 | 0.840 / 0.838 | 0.830 / 0.821 | 0.814 / 0.793 |
+| DiffusionV | 0.860 / 0.865 | 0.853 / 0.818 | 0.842 / 0.798 | 0.823 / 0.766 | 0.862 / 0.886 | 0.843 / 0.838 | 0.830 / 0.819 | 0.806 / 0.792 |
+
+- **At 50% and 100%** the hybrid beats the plain model in all 12 comparisons (CIs exclude 0). At 25% it has the lower mean in all 6, with CIs excluding 0 in 4 (not Flow or DiffusionV on m2).
+- **At 10% (374 trials) the gain disappears.** Four of six comparisons are ties, and the hybrid is worse for Flow and DiffusionV on m2 (+0.020, +0.024; CIs exclude 0). Plain Flow and DiffusionV also beat LinGauss there on both mice.
+- A plausible reason, not tested: with so few trials the linear mean (94 inputs) is itself poorly estimated, and the residual model inherits its errors.
 
 The per-run `.npz` files behind the trial-bootstrap intervals are in `/scratch/zab2006/project3_npz/` (the `widefield/results/*_npz` entries are links there; `/scratch` is not backed up).
