@@ -1,4 +1,4 @@
-"""Replicate Figure 2 of Sheng et al. (NeurIPS 2025) with the protocol of Appendix A, as literally as the text allows.
+"""Replicate Figure 2 of Sheng et al. (NeurIPS 2026) with the protocol of Appendix A, as literally as the text allows.
 Protocol (A.1-A.6): 5000 train / 1000 val points outside M={|s-u|<=0.15}; 10x10 analysis grid (cell missing iff its centre is in M -> 72 obs / 28 missing);
 Diffusion: 4x128 SiLU MLP, x0-pred, cosine schedule T=1000, DDIM-50, AdamW bs128 wd1e-4 clip 1, lr 1e-3->1e-5 cosine, EMA .999, **30,000 steps**;
 GLM: 16 raised-cosine basis, softplus link, homoscedastic variance, Adam 1e-3, **15,000 steps**;

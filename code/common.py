@@ -1,5 +1,5 @@
 """Synthetic heteroscedastic-Gaussian benchmark + metrics.
-Ground truth follows Sheng et al. (NeurIPS 2025, BrainStateDiff), Appendix A.1-A.2."""
+Ground truth follows Sheng et al. (NeurIPS 2026, BrainStateDiff), Appendix A.1-A.2."""
 import numpy as np
 
 TWO_PI = 2 * np.pi

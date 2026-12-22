@@ -1,7 +1,7 @@
 # Missing state–stimulus combinations: diffusion vs. simpler generative models
 
 Small-scale reproduction + extension of *"Inferring how internal brain state shapes neural responses with
-state-dependent diffusion models"* (BrainStateDiff, NeurIPS 2025): the paper's synthetic benchmark (Appendix A) and a
+state-dependent diffusion models"* (BrainStateDiff, NeurIPS 2026): the paper's synthetic benchmark (Appendix A) and a
 downscaled version of its widefield V1 experiment on public data (DANDI 002040, two mice).
 Course project 3 (Deep Learning, Fall 2026).
 
