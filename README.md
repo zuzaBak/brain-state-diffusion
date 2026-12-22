@@ -5,6 +5,49 @@ state-dependent diffusion models"* (BrainStateDiff, NeurIPS 2025): the paper's s
 downscaled version of its widefield V1 experiment on public data (DANDI 002040, two mice).
 Course project 3 (Deep Learning, Fall 2026).
 
+## Overview
+The brain's response to an image depends on its internal state (for example, how alert the animal is). Experiments cannot
+record every image in every state, so some state–stimulus pairings are always missing. The BrainStateDiff paper proposes a
+diffusion model to fill in those gaps.
+
+**Our question:** when a state–stimulus pairing was never seen in training, does a diffusion model predict the distribution of
+responses better than simpler generative models? If not, what does help?
+
+**Approach**
+1. Reproduce the paper's synthetic benchmark, where the true response distribution is known.
+2. Compare the paper's diffusion model with a GLM, a Gaussian network, flow matching, and diffusion with other training targets.
+3. Repeat the comparison on real widefield recordings from mouse visual cortex (two mice, 78 natural images), holding out a range of brain states for every image.
+4. Test our extension, a **hybrid**: a linear model predicts the mean response and a neural model learns the distribution of what is left over.
+
+**Main findings**
+- We only partly reproduced the paper. Our version of its x0-prediction diffusion model gives samples with too little spread, and it does not beat the GLM in the missing region under the paper's Figure 2 protocol.
+- Changing only the training target (v- or eps-prediction) fixes most of the spread problem and brings diffusion level with flow matching.
+- On real data, diffusion has no clear advantage over simpler models.
+- The hybrid helps most when the model must extrapolate to unseen states. It beat the plain model in all 12 comparisons on state ranges not used for earlier choices, and the linear state term is what drives the gain.
+
+### The synthetic task
+![True and predicted mean and standard deviation for each model](figures/fig_surfaces.png)
+*Mean (top) and standard deviation (bottom) of the response for every state and stimulus. Pairings between the dashed lines are never seen in training. The paper-style model ("Diffusion") recovers the mean but its standard deviation is too low (dark areas).*
+
+### Synthetic benchmark
+![Error of each model in the observed and missing areas](figures/fig_main_mae.png)
+*Error on observed and missing pairings, 5 seeds, lower is better (KL is on a log scale). Pale bars are the observed area, saturated bars the missing area. The dashed line is the best score possible with 64 samples.*
+
+### Real data: linear mean + neural residual
+![Plain and hybrid models on held-out brain states](widefield/figures/fig_hybrid_newsplit.png)
+*Energy score on held-out pairings, mean of 5 seeds. The hybrid (blue) beats the plain model (orange) every time; trial-bootstrap 95% intervals for the difference exclude 0. The axis does not start at zero. Made by `widefield/plot_hybrid.py`.*
+
+### When does a richer distribution matter?
+![Error as the true response becomes bimodal](figures/fig_nongauss.png)
+*Synthetic responses with two increasingly separate modes, 5 seeds. Models limited to one Gaussian (GLM, GaussMLP) fall behind as the modes separate. Flow, v/eps diffusion and a mixture density network (MDN) cope much better.*
+
+### Limitations
+- The real-data experiments are scaled down: two mice, PCA features instead of the paper's pretrained latents, and CPU-size networks.
+- Our Figure 2 numbers do not match the paper's exactly, and some protocol details had to be guessed.
+- The hybrid was developed on the `high` and `mid` splits. Of the later test ranges, only `low` is fully separate from those; `high40` overlaps `high`.
+
+Detailed results for every experiment follow the setup instructions below.
+
 ## Setup
 Python 3.11, CPU only (no GPU was used).
 ```bash
