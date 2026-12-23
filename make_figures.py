@@ -159,6 +159,6 @@ f, ax = plt.subplots(1, 5, figsize=(7.1, 1.75), layout="constrained", sharey=Tru
 for a, (t, x0, x1, y0, y1) in zip(ax, (("a  Training pairings", 93, 384, 124, 415), ("b  Mean, x0 model", 546, 755, 165, 374), ("    Mean, truth", 876, 1066, 175, 364), ("c  Std. dev., x0 model", 1206, 1415, 165, 374), ("    Std. dev., truth", 1536, 1726, 175, 364))):
     a.imshow(im[y0:y1, x0:x1], extent=[0, 1, 0, 1], interpolation="nearest"); a.set_title(t, loc="left", fontsize=7.5); a.set_xticks([0, 0.5, 1], ["0", "0.5", "1"]); a.set_yticks([0, 0.5, 1], ["0", "0.5", "1"]); a.set_xlabel("stimulus")
 ax[0].set_ylabel("state")
-for i, (lo, hi, cm, tk) in ((2, (-2.5, 3.5, "viridis", [-2, 0, 2])), (4, (0.1, 0.9, "magma", [0.2, 0.5, 0.8]))):
+for i, (lo, hi, cm, tk) in ((2, (-2.5, 2.5, "viridis", [-2, 0, 2])), (4, (0.1, 0.9, "magma", [0.2, 0.5, 0.8]))):
     cb = f.colorbar(plt.cm.ScalarMappable(plt.Normalize(lo, hi), cm), ax=ax[i], shrink=0.75, aspect=12, pad=0.03, ticks=tk); cb.outline.set_visible(False)
 save(f, "fig_replication")
