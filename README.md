@@ -19,6 +19,9 @@ responses better than simpler generative models? If not, what does help?
 3. Repeat the comparison on real widefield recordings from mouse visual cortex (two mice, 78 natural images), holding out a range of brain states for every image.
 4. Test our extension, a **hybrid**: a linear model predicts the mean response and a neural model learns the distribution of what is left over.
 
+![Workflow on the real recordings](figures/fig0_workflow.png)
+*Workflow on real data. (a) Public widefield recordings of mouse V1. (b) Each trial gives a state (from the last 5 pre-stimulus frames), a stimulus and a response. (c) For every image, one range of states is never trained on and is used for testing. (d) Plain and hybrid models are scored on those held-out pairings. Schematic, not data. Created with BioRender.*
+
 **Main findings**
 - We only partly reproduced the paper. Our version of its x0-prediction diffusion model gives samples with too little spread, and it does not beat the GLM in the missing region under the paper's Figure 2 protocol.
 - Changing only the training target (v- or eps-prediction) fixes most of the spread problem and brings diffusion level with flow matching.
@@ -98,6 +101,7 @@ Per-run arrays (`.npz`) are not in the repository because of their number; the r
 
 ## Acknowledgment
 Code, experiment scripts and documentation were written with the help of Claude Code (Anthropic).
+The workflow figure was drafted with BioRender's AI illustrator.
 The method we reproduce is from the BrainStateDiff paper; the data are from DANDI 002040.
 
 ## Task
