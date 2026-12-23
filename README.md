@@ -85,6 +85,8 @@ for m in mouse1 mouse2; do
 done
 python analyze_confirm.py; python analyze_residual.py; python analyze_newsplit.py; python analyze_ablate.py; python analyze_extra.py
 ```
+Report figures: python make_figures.py . report_figures (all except the workflow schematic, made with BioRender)
+
 The sections below give the command, settings and number of seeds for every other experiment.
 
 **Compute:** NYU HPC CPU nodes, 4 cores and 24 GB per Slurm job for the 128-PC runs (`slurm/*.sbatch` are the exact job files, with our cluster paths). One 128-PC model takes about 2 min (GaussMLP) to 10 min (Flow, DiffusionV) to train.
